@@ -22,7 +22,7 @@ test('uses current matched road; unit conversion and unsupported types fail clos
  const m=match();m.route.push({properties:{id:'next',elementType:'Road',confidence:1,speedLimits:{value:80,unit:'kmph',type:'Maximum'}}});m.projectedPoints[2].properties.routeIndex=1;assert.equal(parseMatch(m,trace(),now).roadId,'next');
 });
 test('poor/parallel-road snaps, reverse direction, missing and stale limits unavailable',()=>{
- for(const mutate of [m=>m.route[0].properties.confidence=.8,m=>m.projectedPoints[2].properties.snapResult='Unmatched',m=>m.projectedPoints[2].geometry.coordinates[0]+=.001,m=>m.projectedPoints.reverse(),m=>delete m.route[0].properties.speedLimits,m=>m.projectedPoints[2].properties.routeIndex=5]){const m=match();mutate(m);assert.equal(parseMatch(m,trace(),now).status,'unavailable');}
+ for(const mutate of [m=>m.route[0].properties.confidence=.79,m=>m.projectedPoints[2].properties.snapResult='Unmatched',m=>m.projectedPoints[2].geometry.coordinates[0]+=.001,m=>m.projectedPoints.reverse(),m=>delete m.route[0].properties.speedLimits,m=>m.projectedPoints[2].properties.routeIndex=5]){const m=match();mutate(m);assert.equal(parseMatch(m,trace(),now).status,'unavailable');}
  assert.equal(parseMatch(match(),trace(),now+12000).status,'unavailable');
 });
 function fixture(overrides={}){let calls=0,reserves=0;const handler=createHandler({report:()=>{},authenticate:async()=> 'user',reserve:async()=>{reserves++;return true;},key:()=> 'test-key',now:()=>now,fetchImpl:async()=>{calls++;return {ok:true,text:async()=>JSON.stringify(match())};},...overrides});return{handler,get calls(){return calls;},get reserves(){return reserves;}};}
@@ -44,10 +44,40 @@ test('Firebase token is verified with revocation check and inactive users are de
 });
 test('durable per-user/global/day/month limits contain no travel trace',async()=>{
  const db=database(),reserve=createReserve(db,{TOMTOM_SPEED_LIMIT_DAILY_BUDGET:'2'});
- assert.equal(await reserve('u',now),true);assert.equal(await reserve('u',now+1000),false);assert.equal(await reserve('v',now+100),false);
+ assert.equal(await reserve('u',now),true);assert.deepEqual(await reserve('u',now+1000),{retryAfterSeconds:4});assert.deepEqual(await reserve('v',now+100),{retryAfterSeconds:1});
  assert.equal(await reserve('u',now+5000),true);assert.equal(await reserve('v',now+10000),false);
  for(const v of db.data.values())assert.ok(Object.keys(v).every(k=>['count','lastAt'].includes(k)));
  const db2=database(),month=createReserve(db2,{TOMTOM_SPEED_LIMIT_MONTHLY_BUDGET:'1'});assert.equal(await month('u',now),true);assert.equal(await month('u',now+86400000),false);
+});
+
+test('jitter near five seconds does not stall the drive or accumulate extra quota',async()=>{
+ const db=database(),reserve=createReserve(db);
+ for(const offset of [0,4750,9420,14400,19000])assert.equal(await reserve('u',now+offset),true);
+ assert.deepEqual(await reserve('u',now+23000),{retryAfterSeconds:2});
+ assert.equal(await reserve('u',now+25000),true);
+ assert.equal(db.data.get('_road_speed_budget/'+new Date(now).toISOString().slice(0,10)).count,6);
+});
+
+test('a brief reservation collision returns the remaining wait without calling TomTom',async()=>{
+ const f=fixture({reserve:async()=>({retryAfterSeconds:1})});
+ const res=await invoke(f.handler);
+ assert.equal(res.code,200);
+ assert.deepEqual(res.value,{status:'unavailable',reason:'cooldown',retryAfterSeconds:1});
+ assert.equal(f.calls,0);
+});
+
+test('consecutive straight pieces with matching limits are usable, gaps, turns and different limits are not',()=>{
+ const m=match();
+ m.route[0].properties.confidence=.87;
+ m.route[0].geometry={coordinates:[[24,57],[24,57.00015]]};
+ m.route.push({properties:{...structuredClone(m.route[0].properties),id:'continuation'},geometry:{coordinates:[[24,57.00015],[24,57.0002]]}});
+ m.projectedPoints[2].properties.routeIndex=1;
+ assert.equal(parseMatch(m,trace(),now).kilometersPerHour,50);
+ for(const change of [road=>road.geometry.coordinates[0][0]+=.0001,
+  road=>road.geometry.coordinates[1][0]+=.0001,road=>road.properties.speedLimits.value=30]){
+  const bad=structuredClone(m);change(bad.route[1]);
+  assert.equal(parseMatch(bad,trace(),now).reason,'ambiguous');
+ }
 });
 
 test('uncertain heading uses the matched trace direction without sending a noisy heading',()=>{
@@ -62,7 +92,7 @@ test('missing device course and moderate GPS accuracy still use strict matched-r
  assert.equal(validTrace(points,now),true);
  assert.equal(JSON.parse(makeRequest(points,'test').body).points[0].properties.heading,undefined);
  assert.equal(parseMatch(match(),points,now).kilometersPerHour,50);
- const poor=match();poor.route[0].properties.confidence=.8;
+ const poor=match();poor.route[0].properties.confidence=.79;
  assert.equal(parseMatch(poor,points,now).status,'unavailable');
 });
 
@@ -71,4 +101,33 @@ test('diagnostics report provider status without coordinates, keys or user ident
  const f=fixture({report:r=>logs.push(r),fetchImpl:async()=>({ok:false,status:403})});
  await invoke(f.handler);
  assert.deepEqual(logs,[{status:'unavailable',reason:'provider_unavailable',httpStatus:200,providerStatus:403,durationMs:0}]);
+});
+
+test('Kauguri-like .81 confidence requires three consistent road and limit samples',()=>{
+ const m=match();m.route[0].properties.confidence=.81;
+ assert.equal(parseMatch(m,trace(),now).kilometersPerHour,50);
+ for(const properties of [{id:'parallel'}, {speedLimits:{value:30,unit:'kmph',type:'Maximum'}}, {confidence:.79}]) {
+  const changed=structuredClone(m);
+  changed.route.push({properties:{...m.route[0].properties,...properties}});
+  changed.projectedPoints[0].properties.routeIndex=1;
+  assert.equal(parseMatch(changed,trace(),now).status,'unavailable');
+ }
+});
+
+test('moderate-confidence direction must agree with raw trace even without device course',()=>{
+ const points=trace().map(p=>({...p,heading:-1,headingAccuracy:-1}));
+ const m=match();m.route[0].properties.confidence=.81;
+ // Opposing lateral residuals remain under10m but rotate the snapped course.
+ m.projectedPoints[0].geometry.coordinates[0]-=.00015;
+ m.projectedPoints[2].geometry.coordinates[0]+=.00015;
+ assert.equal(parseMatch(m,points,now).reason,'direction');
+});
+
+test('provider geometry and road ID remain bounded for the mobile transport',()=>{
+ for(const geometry of [Array(2049).fill([24,57]),[[24,57],[181,57]],[[24,57],[24,NaN]]]) {
+  const m=match();m.route[0].geometry={coordinates:geometry};
+  assert.equal(parseMatch(m,trace(),now).reason,'provider_response');
+ }
+ const m=match();m.route[0].properties.id='x'.repeat(257);
+ assert.equal(parseMatch(m,trace(),now).reason,'provider_response');
 });

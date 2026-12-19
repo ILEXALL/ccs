@@ -1,5 +1,7 @@
 /// Raw GPS only: predicted marker motion must never drive speed warnings.
 class RoadGpsSpeed {
+  static bool showHud(double? kmh) => kmh != null && kmh.isFinite && kmh >= 10;
+
   static double? kilometersPerHour(Map? fix, DateTime now) {
     if (fix == null || fix['mocked'] != false) return null;
     final at = fix['at'], speed = fix['speed'];

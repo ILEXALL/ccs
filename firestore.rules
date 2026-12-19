@@ -267,61 +267,64 @@ service cloud.firestore {
     // Assignment is always explicit. Missing/invalid countries fail closed.
     function profileCountryCode(data) {
       let country = data.get('country', '');
-      return country in ['Albania', 'Албания', 'Albānija'] || country == 'AL' ? 'AL' :
-        country in ['Armenia', 'Армения', 'Armēnija'] || country == 'AM' ? 'AM' :
-        country in ['Australia', 'Австралия', 'Austrālija'] || country == 'AU' ? 'AU' :
-        country in ['Austria', 'Австрия', 'Austrija'] || country == 'AT' ? 'AT' :
-        country in ['Azerbaijan', 'Азербайджан', 'Azerbaidžāna'] || country == 'AZ' ? 'AZ' :
-        country in ['Belarus', 'Беларусь', 'Baltkrievija'] || country == 'BY' ? 'BY' :
-        country in ['Belgium', 'Бельгия', 'Beļģija'] || country == 'BE' ? 'BE' :
-        country in ['Bosnia and Herzegovina', 'Босния и Герцеговина', 'Bosnija un Hercegovina'] || country == 'BA' ? 'BA' :
-        country in ['Brazil', 'Бразилия', 'Brazīlija'] || country == 'BR' ? 'BR' :
-        country in ['Bulgaria', 'Болгария', 'Bulgārija'] || country == 'BG' ? 'BG' :
-        country in ['Canada', 'Канада', 'Kanāda'] || country == 'CA' ? 'CA' :
-        country in ['China', 'Китай', 'Ķīna'] || country == 'CN' ? 'CN' :
-        country in ['Croatia', 'Хорватия', 'Horvātija'] || country == 'HR' ? 'HR' :
-        country in ['Cyprus', 'Кипр', 'Kipra'] || country == 'CY' ? 'CY' :
-        country in ['Czechia', 'Чехия', 'Čehija'] || country == 'CZ' ? 'CZ' :
-        country in ['Denmark', 'Дания', 'Dānija'] || country == 'DK' ? 'DK' :
-        country in ['Estonia', 'Эстония', 'Igaunija'] || country == 'EE' ? 'EE' :
-        country in ['Finland', 'Финляндия', 'Somija'] || country == 'FI' ? 'FI' :
-        country in ['France', 'Франция', 'Francija'] || country == 'FR' ? 'FR' :
-        country in ['Georgia', 'Грузия', 'Gruzija'] || country == 'GE' ? 'GE' :
-        country in ['Germany', 'Германия', 'Vācija'] || country == 'DE' ? 'DE' :
-        country in ['Greece', 'Греция', 'Grieķija'] || country == 'GR' ? 'GR' :
-        country in ['Hungary', 'Венгрия', 'Ungārija'] || country == 'HU' ? 'HU' :
-        country in ['Iceland', 'Исландия', 'Islande'] || country == 'IS' ? 'IS' :
-        country in ['India', 'Индия', 'Indija'] || country == 'IN' ? 'IN' :
-        country in ['Ireland', 'Ирландия', 'Īrija'] || country == 'IE' ? 'IE' :
-        country in ['Italy', 'Италия', 'Itālija'] || country == 'IT' ? 'IT' :
-        country in ['Japan', 'Япония', 'Japāna'] || country == 'JP' ? 'JP' :
-        country in ['Latvia', 'Латвия', 'Latvija'] || country == 'LV' ? 'LV' :
-        country in ['Lithuania', 'Литва', 'Lietuva'] || country == 'LT' ? 'LT' :
-        country in ['Luxembourg', 'Люксембург', 'Luksemburga'] || country == 'LU' ? 'LU' :
-        country in ['Malta', 'Мальта'] || country == 'MT' ? 'MT' :
-        country in ['Mexico', 'Мексика', 'Meksika'] || country == 'MX' ? 'MX' :
-        country in ['Moldova', 'Молдова'] || country == 'MD' ? 'MD' :
-        country in ['Montenegro', 'Черногория', 'Melnkalne'] || country == 'ME' ? 'ME' :
-        country in ['Netherlands', 'Нидерланды', 'Nīderlande'] || country == 'NL' ? 'NL' :
-        country in ['New Zealand', 'Новая Зеландия', 'Jaunzēlande'] || country == 'NZ' ? 'NZ' :
-        country in ['North Macedonia', 'Северная Македония', 'Ziemeļmaķedonija'] || country == 'MK' ? 'MK' :
-        country in ['Norway', 'Норвегия', 'Norvēģija'] || country == 'NO' ? 'NO' :
-        country in ['Poland', 'Польша', 'Polija'] || country == 'PL' ? 'PL' :
-        country in ['Portugal', 'Португалия', 'Portugāle'] || country == 'PT' ? 'PT' :
-        country in ['Romania', 'Румыния', 'Rumānija'] || country == 'RO' ? 'RO' :
-        country in ['Russia', 'Россия', 'Krievija'] || country == 'RU' ? 'RU' :
-        country in ['Serbia', 'Сербия', 'Serbija'] || country == 'RS' ? 'RS' :
-        country in ['Slovakia', 'Словакия', 'Slovākija'] || country == 'SK' ? 'SK' :
-        country in ['Slovenia', 'Словения', 'Slovēnija'] || country == 'SI' ? 'SI' :
-        country in ['South Korea', 'Южная Корея', 'Dienvidkoreja'] || country == 'KR' ? 'KR' :
-        country in ['Spain', 'Испания', 'Spānija'] || country == 'ES' ? 'ES' :
-        country in ['Sweden', 'Швеция', 'Zviedrija'] || country == 'SE' ? 'SE' :
-        country in ['Switzerland', 'Швейцария', 'Šveice'] || country == 'CH' ? 'CH' :
-        country in ['Turkey', 'Турция', 'Turcija'] || country == 'TR' ? 'TR' :
-        country in ['Ukraine', 'Украина', 'Ukraina'] || country == 'UA' ? 'UA' :
-        country in ['United Arab Emirates', 'Объединённые Арабские Эмираты', 'Apvienotie Arābu Emirāti'] || country == 'AE' ? 'AE' :
-        country in ['United Kingdom', 'Великобритания', 'Apvienotā Karaliste'] || country == 'GB' ? 'GB' :
-        country in ['United States', 'США', 'Amerikas Savienotās Valstis'] || country == 'US' ? 'US' : '';
+      // A lookup keeps rule evaluation bounded even for the last country.
+      return validCommunityCountryCode(country) ? country : {
+        'Albania': 'AL', 'Албания': 'AL', 'Albānija': 'AL',
+        'Armenia': 'AM', 'Армения': 'AM', 'Armēnija': 'AM',
+        'Australia': 'AU', 'Австралия': 'AU', 'Austrālija': 'AU',
+        'Austria': 'AT', 'Австрия': 'AT', 'Austrija': 'AT',
+        'Azerbaijan': 'AZ', 'Азербайджан': 'AZ', 'Azerbaidžāna': 'AZ',
+        'Belarus': 'BY', 'Беларусь': 'BY', 'Baltkrievija': 'BY',
+        'Belgium': 'BE', 'Бельгия': 'BE', 'Beļģija': 'BE',
+        'Bosnia and Herzegovina': 'BA', 'Босния и Герцеговина': 'BA', 'Bosnija un Hercegovina': 'BA',
+        'Brazil': 'BR', 'Бразилия': 'BR', 'Brazīlija': 'BR',
+        'Bulgaria': 'BG', 'Болгария': 'BG', 'Bulgārija': 'BG',
+        'Canada': 'CA', 'Канада': 'CA', 'Kanāda': 'CA',
+        'China': 'CN', 'Китай': 'CN', 'Ķīna': 'CN',
+        'Croatia': 'HR', 'Хорватия': 'HR', 'Horvātija': 'HR',
+        'Cyprus': 'CY', 'Кипр': 'CY', 'Kipra': 'CY',
+        'Czechia': 'CZ', 'Чехия': 'CZ', 'Čehija': 'CZ',
+        'Denmark': 'DK', 'Дания': 'DK', 'Dānija': 'DK',
+        'Estonia': 'EE', 'Эстония': 'EE', 'Igaunija': 'EE',
+        'Finland': 'FI', 'Финляндия': 'FI', 'Somija': 'FI',
+        'France': 'FR', 'Франция': 'FR', 'Francija': 'FR',
+        'Georgia': 'GE', 'Грузия': 'GE', 'Gruzija': 'GE',
+        'Germany': 'DE', 'Германия': 'DE', 'Vācija': 'DE',
+        'Greece': 'GR', 'Греция': 'GR', 'Grieķija': 'GR',
+        'Hungary': 'HU', 'Венгрия': 'HU', 'Ungārija': 'HU',
+        'Iceland': 'IS', 'Исландия': 'IS', 'Islande': 'IS',
+        'India': 'IN', 'Индия': 'IN', 'Indija': 'IN',
+        'Ireland': 'IE', 'Ирландия': 'IE', 'Īrija': 'IE',
+        'Italy': 'IT', 'Италия': 'IT', 'Itālija': 'IT',
+        'Japan': 'JP', 'Япония': 'JP', 'Japāna': 'JP',
+        'Latvia': 'LV', 'Латвия': 'LV', 'Latvija': 'LV',
+        'Lithuania': 'LT', 'Литва': 'LT', 'Lietuva': 'LT',
+        'Luxembourg': 'LU', 'Люксембург': 'LU', 'Luksemburga': 'LU',
+        'Malta': 'MT', 'Мальта': 'MT',
+        'Mexico': 'MX', 'Мексика': 'MX', 'Meksika': 'MX',
+        'Moldova': 'MD', 'Молдова': 'MD',
+        'Montenegro': 'ME', 'Черногория': 'ME', 'Melnkalne': 'ME',
+        'Netherlands': 'NL', 'Нидерланды': 'NL', 'Nīderlande': 'NL',
+        'New Zealand': 'NZ', 'Новая Зеландия': 'NZ', 'Jaunzēlande': 'NZ',
+        'North Macedonia': 'MK', 'Северная Македония': 'MK', 'Ziemeļmaķedonija': 'MK',
+        'Norway': 'NO', 'Норвегия': 'NO', 'Norvēģija': 'NO',
+        'Poland': 'PL', 'Польша': 'PL', 'Polija': 'PL',
+        'Portugal': 'PT', 'Португалия': 'PT', 'Portugāle': 'PT',
+        'Romania': 'RO', 'Румыния': 'RO', 'Rumānija': 'RO',
+        'Russia': 'RU', 'Россия': 'RU', 'Krievija': 'RU',
+        'Serbia': 'RS', 'Сербия': 'RS', 'Serbija': 'RS',
+        'Slovakia': 'SK', 'Словакия': 'SK', 'Slovākija': 'SK',
+        'Slovenia': 'SI', 'Словения': 'SI', 'Slovēnija': 'SI',
+        'South Korea': 'KR', 'Южная Корея': 'KR', 'Dienvidkoreja': 'KR',
+        'Spain': 'ES', 'Испания': 'ES', 'Spānija': 'ES',
+        'Sweden': 'SE', 'Швеция': 'SE', 'Zviedrija': 'SE',
+        'Switzerland': 'CH', 'Швейцария': 'CH', 'Šveice': 'CH',
+        'Turkey': 'TR', 'Турция': 'TR', 'Turcija': 'TR',
+        'Ukraine': 'UA', 'Украина': 'UA', 'Ukraina': 'UA',
+        'United Arab Emirates': 'AE', 'Объединённые Арабские Эмираты': 'AE', 'Apvienotie Arābu Emirāti': 'AE',
+        'United Kingdom': 'GB', 'Великобритания': 'GB', 'Apvienotā Karaliste': 'GB',
+        'United States': 'US', 'США': 'US', 'Amerikas Savienotās Valstis': 'US'
+      }.get(country, '');
     }
 
     function canModerateCountry(code) {
@@ -708,22 +711,22 @@ service cloud.firestore {
     }
 
     function moderatorCanUpdateUser() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let code = profileCountryCode(resource.data);
       return isModerator()
-        && canModerateCountry(profileCountryCode(resource.data))
+        && validCommunityCountryCode(code)
+        && code in currentUserData().get('moderatorCountryCodes', [])
         // Bans must use the backend, which atomically notifies administrators.
         && (request.resource.data.get('banned', false) != true
-          || !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          || !changed.hasAny([
             'banned', 'bannedUntil', 'banReason', 'bannedByUid', 'bannedBy', 'bannedAt'
           ]))
         && resource.data.get('role', 'user') == 'user'
-        && request.resource.data.get('role', 'user')
-          == resource.data.get('role', 'user')
         && request.resource.data.get('verified', false) is bool
-        && request.resource.data.get('deleted', false)
-          == resource.data.get('deleted', false)
-        && request.resource.data.uid == resource.data.uid
+        // The allowlist below also protects role, deleted and uid on legacy
+        // profiles where the document ID is the only stored user ID.
         && (
-          !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          !changed.hasAny([
             'verified',
             'verifiedUpdatedByUid',
             'verifiedUpdatedBy',
@@ -735,7 +738,7 @@ service cloud.firestore {
             && request.resource.data.verifiedUpdatedAt == request.time
           )
         )
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        && changed.hasOnly([
           'banned',
           'bannedUntil',
           'knownDeviceIdsAtBan',
@@ -916,13 +919,8 @@ service cloud.firestore {
         );
     }
 
-    function businessOwnerCanEditSpot() {
-      return isActiveUser()
-        && resource.data.get('ownerUid', '') == currentUid()
-        && request.resource.data.get('ownerUid', '')
-          == resource.data.get('ownerUid', '')
-        && request.resource.data.get('businessEditedByUid', '') == currentUid()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+    function businessInfoUpdateAllowed(spotId) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'contactPhone',
           'contactInstagram',
           'contactEmail',
@@ -931,7 +929,14 @@ service cloud.firestore {
           'businessEditedByUid',
           'businessEditedAt',
           'updatedAt'
-        ]);
+        ])
+        && request.resource.data.get('businessEditedByUid', '') == currentUid()
+        && request.resource.data.get('businessEditedAt', null) == request.time
+        && isActiveUser()
+        && !spotReviewLocked(spotId)
+        // An old reviewSessionId on the spot is not an active review lock.
+        && (resource.data.get('ownerUid', '') == currentUid()
+          || ((isAdmin() || moderatorCanUpdateSpot()) && countryReviewOwnerAllowed()));
     }
 
 
@@ -1305,22 +1310,17 @@ service cloud.firestore {
         ]);
     }
 
-    function currentUserLeavesGroupOnly(chatId) {
-      let oldOwnerUid = chatOwnerUid(chatId);
+    function currentUserLeavesGroupOnly() {
+      let storedOwner = resource.data.get('ownerUid', '');
+      let oldOwnerUid = storedOwner == '' || storedOwner == null
+        ? resource.data.memberIds[0] : storedOwner;
       let leavingOwner = currentUid() == oldOwnerUid;
       let nextOwnerUid = request.resource.data.get('ownerUid', oldOwnerUid);
       return resource.data.get('isGroup', false) == true
         && request.resource.data.get('isGroup', false) == true
-        && currentUid() in resource.data.memberIds
-        && !(currentUid() in request.resource.data.memberIds)
         && request.resource.data.memberIds is list
         && request.resource.data.memberIds.size() >= 1
-        && request.resource.data.memberIds.toSet()
-          .difference(resource.data.memberIds.toSet()).hasOnly([])
-        && resource.data.memberIds.toSet()
-          .difference(request.resource.data.memberIds.toSet()).hasOnly([
-            currentUid()
-          ])
+        && request.resource.data.memberIds == resource.data.memberIds.removeAll([currentUid()])
         && (
           (
             leavingOwner
@@ -1331,10 +1331,8 @@ service cloud.firestore {
             && nextOwnerUid == oldOwnerUid
           )
         )
-        && request.resource.data.get('moderatorIds', []) is list
-        && request.resource.data.memberIds.hasAll(
-          request.resource.data.get('moderatorIds', [])
-        )
+        && request.resource.data.get('moderatorIds', [])
+          == resource.data.get('moderatorIds', []).removeAll([currentUid()])
         // Leaving the group also hides it for the departing user. The previous
         // rule rejected that legitimate hiddenForUserIds change, which caused
         // cloud_firestore/permission-denied even though memberIds was valid.
@@ -2015,7 +2013,8 @@ service cloud.firestore {
         && request.resource.data.get('sharedGroupIds', []) == resource.data.get('sharedGroupIds', [])
         && request.resource.data.get('sharedGroups', []) == resource.data.get('sharedGroups', [])
         && (resource.data.get('visibility', 'public') != 'group' || request.resource.data.isTemporary == true)
-        && (staffCanTransferSpotOwnership(spotId)
+        && (businessInfoUpdateAllowed(spotId)
+        || staffCanTransferSpotOwnership(spotId)
         || (!request.resource.data.diff(resource.data).affectedKeys().hasAny([
           'addedByUid', 'addedBy', 'ownershipTransferredFromUid',
           'previousBusinessOwnerUid', 'ownershipTransferredByUid', 'ownershipTransferredAt'
@@ -2024,7 +2023,7 @@ service cloud.firestore {
             spotReviewDecisionUpdateAllowed(spotId)
             || (spotReviewDecisionUnchanged() && spotReviewEditorAllowed(spotId))
           ))
-        || (!spotReviewLocked(spotId) && (ownerCanEditSpot() || businessOwnerCanEditSpot()))
+        || (!spotReviewLocked(spotId) && ownerCanEditSpot())
         || signedInUserCanUpdateSpotCounters())));
       // The backend deletes the spot, auto topic and group links atomically.
       allow delete: if false;
@@ -2455,6 +2454,10 @@ service cloud.firestore {
           (
             currentUid() in resource.data.memberIds
             && (
+              // Check self-removal before the more expensive management rules.
+              (!(currentUid() in request.resource.data.memberIds)
+                && currentUserLeavesGroupOnly())
+              ||
               (
                 !directChatBlocked(chatId)
                 && (
@@ -2469,7 +2472,6 @@ service cloud.firestore {
                     ])
                   )
                   || managedGroupChatUpdateAllowed(chatId)
-                  || currentUserLeavesGroupOnly(chatId)
                 )
               )
               || chatHiddenForChangedOnlyByCurrentUser()

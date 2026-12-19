@@ -1291,6 +1291,7 @@ class _GlobeMapScreenState extends State<GlobeMapScreen>
                     return RoadSpeedHud(
                       speedKmh: followActive ? roadSpeed.speedKmh : null,
                       limit: roadSpeed.limit,
+                      lastDisplayedLimitKmh: roadSpeed.lastDisplayedLimitKmh,
                     );
                   },
                 ),
